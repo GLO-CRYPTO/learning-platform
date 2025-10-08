@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini E-Learning Platform</title>
+<style>
+  * {box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif;}
+  body {background: #f9fafb; color: #333;}
+  header {background: #0078d7; color: white; padding: 15px; text-align: center;}
+  .container {max-width: 800px; margin: 30px auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);}
+  button {background: #0078d7; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; transition: background 0.3s;}
+  button:hover {background: #005ea0;}
+  .course {border-bottom: 1px solid #eee; padding: 10px 0;}
+  .hidden {display: none;}
+  .lesson {padding: 5px 0;}
+  .login-container {text-align: center; padding: 50px;}
+  input {padding: 10px; width: 80%; max-width: 300px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 5px;}
+</style>
+</head>
+<body>
+<header><h1>Mini E-Learning Platform</h1></header>
+
+<!-- Login Page -->
+<div id="loginPage" class="container login-container">
+  <h2>Login</h2>
+  <input type="text" id="username" placeholder="Enter username"><br>
+  <input type="password" id="password" placeholder="Enter password"><br>
+  <button onclick="login()">Login</button>
+</div>
+
+<!-- Home Page -->
+<div id="homePage" class="container hidden">
+  <h2>Available Courses</h2>
+  <div id="coursesList"></div>
+  <button style="margin-top:15px; background:#888;" onclick="logout()">Logout</button>
+</div>
+
+<!-- Course Detail Page -->
+<div id="coursePage" class="container hidden">
+  <button onclick="goHome()">← Back</button>
+  <h2 id="courseTitle"></h2>
+  <div id="lessonsList"></div>
+  <p id="progress"></p>
+  <button id="completeBtn" onclick="markComplete()">Mark as Completed</button>
+</div>
+
+<script>
+const defaultCourses = [
+  {
+    id: 1,
+    title: "HTML Basics",
+    lessons: ["Introduction", "Tags & Elements", "Attributes", "Building a Page"],
+    completed: false
+  },
+  {
+    id: 2,
+    title: "CSS Fundamentals",
+    lessons: ["Selectors", "Box Model", "Flexbox", "Styling a Website"],
+    completed: false
+  },
+  {
+    id: 3,
+    title: "JavaScript Essentials",
+    lessons: ["Variables", "Functions", "DOM Manipulation", "Events"],
+    completed: false
+  }
+];
+
+const users = [{ username: 'user', password: '1234' }];
+let currentUser = null;
+let currentCourse = null;
+let courses = [];
+
+// Load data from localStorage or initialize
+function loadData() {
+  const savedCourses = localStorage.getItem('courses');
+  courses = savedCourses ? JSON.parse(savedCourses) : defaultCourses;
+  const savedUser = localStorage.getItem('user');
+  if (savedUser) {
+    currentUser = JSON.parse(savedUser);
+    showHome();
+  }
+}
+
+// Save courses to localStorage
+function saveCourses() {
+  localStorage.setItem('courses', JSON.stringify(courses));
+}
+
+// LOGIN
+function login() {
+  const user = document.getElementById('username').value.trim();
+  const pass = document.getElementById('password').value.trim();
+  const found = users.find(u => u.username === user && u.password === pass);
+  if (found) {
+    currentUser = found;
+    localStorage.setItem('user', JSON.stringify(found));
+    showHome();
+  } else {
+    alert('Invalid credentials (try user/1234)');
+  }
+}
+
+// LOGOUT
+function logout() {
+  localStorage.removeItem('user');
+  document.getElementById('homePage').classList.add('hidden');
+  document.getElementById('loginPage').classList.remove('hidden');
+}
+
+// SHOW HOME
+function showHome() {
+  document.getElementById('loginPage').classList.add('hidden');
+  document.getElementById('coursePage').classList.add('hidden');
+  document.getElementById('homePage').classList.remove('hidden');
+  loadCoursesList();
+}
+
+// LOAD COURSES
+function loadCoursesList() {
+  const container = document.getElementById('coursesList');
+  container.innerHTML = '';
+  courses.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'course';
+    div.innerHTML = `
+      <h3>${c.title}</h3>
+      <p>Status: <strong>${c.completed ? 'Completed ✅' : 'In Progress ⏳'}</strong></p>
+      <button onclick="openCourse(${c.id})">View Course</button>
+    `;
+    container.appendChild(div);
+  });
+}
+
+// OPEN COURSE
+function openCourse(id) {
+  currentCourse = courses.find(c => c.id === id);
+  document.getElementById('homePage').classList.add('hidden');
+  document.getElementById('coursePage').classList.remove('hidden');
+  document.getElementById('courseTitle').textContent = currentCourse.title;
+  document.getElementById('lessonsList').innerHTML = currentCourse.lessons.map(l => `<div class="lesson">• ${l}</div>`).join('');
+  updateProgress();
+}
+
+// MARK COMPLETE
+function markComplete() {
+  currentCourse.completed = true;
+  saveCourses();
+  alert('Course marked as completed!');
+  goHome();
+}
+
+// UPDATE PROGRESS
+function updateProgress() {
+  const status = currentCourse.completed ? 'Completed ✅' : 'In Progress ⏳';
+  document.getElementById('progress').textContent = "Progress: " + status;
+}
+
+// GO HOME
+function goHome() {
+  document.getElementById('coursePage').classList.add('hidden');
+  document.getElementById('homePage').classList.remove('hidden');
+  loadCoursesList();
+}
+
+// Initialize
+loadData();
+</script>
+</body>
+</html>
